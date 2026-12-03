@@ -17,20 +17,33 @@ C'est un problème de **classification binaire** : la cible vaut 1 si le client 
 git clone https://github.com/Abderrahmane35/projet_ML
 cd projet_ML
 pip install -r requirements.txt
-jupyter notebook 01_exploration.ipynb
 ```
 
-**Pour lire l'analyse sans le code, ouvrir `01_exploration.html`**
+Les notebooks s'exécutent dans l'ordre. `02_preparation` enregistre les jeux d'entraînement et de test dans `data/`, que `03_modeles` réutilise.
+
+**Pour lire l'analyse sans le code**, télécharger les fichiers `.html` et les ouvrir dans un navigateur (GitHub n'affiche pas les pages HTML).
+
+## Organisation du dépôt
+
+```
+data/
+  UCI_Credit_Card.csv   données d'origine
+  train.csv             entraînement (80 %), créé par 02_preparation
+  test.csv              test (20 %), créé par 02_preparation
+01_exploration.ipynb / .html
+02_preparation.ipynb
+requirements.txt
+```
 
 ## Démarche et avancement
 
-- [x] **1: Exploration** : qualité des données, variable cible, profil des clients, études des codes non documentés, historique de paiement, montants
-- [ ] **2. Préparer** : nettoyage, traitement des codes non documentés, nouvelles variables
+| Notebook | Contenu |
+|---|---|
+| `01_exploration` | qualité des données, cible, profil des clients, codes non documentés, statuts de paiement, montants |
+| `02_preparation` | suppression des codes non documentés, one-hot, 7 nouvelles variables, découpage entraînement / test stratifié |
+| `03_modeles` | *en cours* : régression logistique, forêt aléatoire et XGBoost, évalués en validation croisée (ROC-AUC) |
 
-## Étape 1 : ce que l'on a exploré jusqu'ici
+## Principaux résultats
 
-- Données complètes (aucune valeur manquante), 35 lignes identiques hors `ID`, cible déséquilibrée (22 % de défauts).
-- Codes non documentés : `EDUCATION` 0, 5, 6 et `MARRIAGE` 0 concernent environ 1 % des clients et ne se comportent pas tout à fait comme la catégorie « autre ». Ils seront regroupés ou supprimés, par choix pratique.
-- Statuts de paiement `PAY_x` : en comparant paiements et relevés, −2, −1 et 0 semblent correspondre à « pas de solde à rembourser », « payé en totalité » et « paiement minimum ». On remarque que le statut 1 semble codé différemment en septembre.
-- Premiers éléments pour la suite : les retards de paiement sont le signal le plus important, un peu plus fort pour le dernier mois. Mais près de la moitié des défauts concernent des clients sans retard en septembre.
-- **Montants** : très asymétriques et peu corrélés au défaut. La construction de ratios (utilisation du plafond, taux de remboursement) semblent plus pertinents.
+- **Préparation** : 399 clients aux codes non documentés supprimés (1,3 %), sans effet sur le taux de défaut.
+- **7 nouvelles variables** résument l'historique de paiement et les montants (nombre de mois en retard, pire retard, utilisation moyenne du plafond…).
